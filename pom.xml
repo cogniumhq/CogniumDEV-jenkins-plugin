@@ -16,7 +16,7 @@
   <packaging>hpi</packaging>
 
   <name>Cognium SAST</name>
-  <description>Jenkins plugin for the cognium-dev checking engine: installs cognium-dev locally on the agent and runs cognium-dev scan.</description>
+  <description>Jenkins plugin for cognium, the open-source checking engine behind Cognium Autonomous Loop: installs cognium locally on the agent and runs cognium scan.</description>
   <url>https://github.com/jenkinsci/${project.artifactId}-plugin</url>
   <inceptionYear>2026</inceptionYear>
 
@@ -46,7 +46,7 @@
   </issueManagement>
 
   <properties>
-    <revision>1.0</revision>
+    <revision>2.0</revision>
     <changelist>999999-SNAPSHOT</changelist>
 
     <jenkins.baseline>2.555</jenkins.baseline>

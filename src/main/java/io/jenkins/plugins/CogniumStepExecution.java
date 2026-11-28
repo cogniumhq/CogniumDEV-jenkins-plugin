@@ -227,7 +227,7 @@ public class CogniumStepExecution extends SynchronousNonBlockingStepExecution<Vo
         FilePath executable = scanExecutablePath(tempDirectory, launcher.isUnix());
         if (!executable.exists()) {
             throw new AbortException(
-                    "cognium-dev was installed but the executable was not found at " + executable.getRemote() + ".");
+                    "cognium was installed but the executable was not found at " + executable.getRemote() + ".");
         }
     }
 
@@ -244,7 +244,7 @@ public class CogniumStepExecution extends SynchronousNonBlockingStepExecution<Vo
                     CogniumCli.scanCommand(
                             launcher.isUnix(), tempDirectory.getRemote(), path, format, output, severity, category));
         } catch (IOException e) {
-            throw new AbortException("Failed to execute cognium-dev scan. " + detail(e));
+            throw new AbortException("Failed to execute cognium scan. " + detail(e));
         }
     }
 
@@ -267,7 +267,7 @@ public class CogniumStepExecution extends SynchronousNonBlockingStepExecution<Vo
 
     private static FilePath scanExecutablePath(FilePath tempDirectory, boolean unix) {
         FilePath bin = tempDirectory.child("node_modules").child(".bin");
-        return unix ? bin.child("cognium-dev") : bin.child("cognium-dev.cmd");
+        return unix ? bin.child("cognium") : bin.child("cognium.cmd");
     }
 
     private static int launch(

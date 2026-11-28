@@ -15,14 +15,14 @@ class CogniumCliTest {
     @Test
     void unixNpmAndScanExecutables() {
         assertEquals("npm", CogniumCli.npmExecutable(true));
-        assertEquals("/tmp/install/node_modules/.bin/cognium-dev", CogniumCli.scanExecutable(true, "/tmp/install"));
+        assertEquals("/tmp/install/node_modules/.bin/cognium", CogniumCli.scanExecutable(true, "/tmp/install"));
     }
 
     @Test
     void windowsNpmAndScanExecutables() {
         assertEquals("npm.cmd", CogniumCli.npmExecutable(false));
         assertEquals(
-                "C:\\temp\\install\\node_modules\\.bin\\cognium-dev.cmd",
+                "C:\\temp\\install\\node_modules\\.bin\\cognium.cmd",
                 CogniumCli.scanExecutable(false, "C:\\temp\\install"));
     }
 
@@ -30,7 +30,7 @@ class CogniumCliTest {
     void installCommandUsesPrefixAndDoesNotSaveGlobally() {
         List<String> command = CogniumCli.installCommand(true, "/tmp/c", "latest");
         assertEquals(
-                List.of("npm", "install", "--prefix", "/tmp/c", "--no-save", "--ignore-scripts", "cognium-dev@latest"),
+                List.of("npm", "install", "--prefix", "/tmp/c", "--no-save", "--ignore-scripts", "cognium@latest"),
                 command);
     }
 
@@ -43,7 +43,7 @@ class CogniumCliTest {
         assertFalse(command.contains("--path"));
         assertEquals(
                 List.of(
-                        "/tmp/c/node_modules/.bin/cognium-dev",
+                        "/tmp/c/node_modules/.bin/cognium",
                         "scan",
                         "src",
                         "--format",
@@ -80,7 +80,7 @@ class CogniumCliTest {
     void defaultsPathAndFormat() {
         assertEquals(".", CogniumCli.defaultedPath("  "));
         assertEquals("text", CogniumCli.defaultedFormat(null));
-        assertEquals("latest", CogniumCli.defaultedPackageVersion(null));
+        assertEquals("5.0.0", CogniumCli.defaultedPackageVersion(null));
     }
 
     @Test

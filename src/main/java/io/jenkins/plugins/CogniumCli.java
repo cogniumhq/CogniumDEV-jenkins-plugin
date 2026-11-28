@@ -9,27 +9,28 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Builds argument lists for a local, prefix-scoped {@code cognium-dev} install and scan.
+ * Builds argument lists for a local, prefix-scoped {@code cognium} install and scan.
  *
  * <p>Command construction is isolated from process launching so Windows vs Unix executable names
  * can be unit-tested without a Jenkins controller.
  *
- * <p>{@code cognium-dev} documents scan exit codes {@code 0} (no security findings), {@code 1}
- * (security findings), and {@code 2} (analysis error). Those values are centralized here so they
+ * <p>{@code cognium} 5 documents scan exit codes {@code 0} (nothing at or above {@code --severity}),
+ * {@code 1} (findings at or above {@code --severity}), {@code 2} (usage or config error) and {@code 3}
+ * (analysis incomplete, only with {@code --fail-on-partial}). Those values are centralized here so they
  * can be updated independently of Jenkins plumbing.
  *
- * <p>The public CLI accepts {@code cognium-dev scan <path> [options]} (positional path), not
+ * <p>The public CLI accepts {@code cognium scan <path> [options]} (positional path), not
  * {@code --path}.
  */
 public final class CogniumCli {
 
-    public static final String PACKAGE_NAME = "cognium-dev";
+    public static final String PACKAGE_NAME = "cognium";
 
     /**
-     * Default npm dist-tag. {@code latest} always installs the current published {@code cognium-dev}
-     * release. Pipelines can pin a concrete version when they need a reproducible scanner.
+     * Default npm version: the first release of the one CLI, {@code cognium} 5. Pipelines can pass
+     * {@code latest} or another version; {@code cognium} below 5 is a different, deprecated scanner.
      */
-    public static final String DEFAULT_PACKAGE_VERSION = "latest";
+    public static final String DEFAULT_PACKAGE_VERSION = "5.0.0";
 
     public static final String DEFAULT_PATH = ".";
     public static final String DEFAULT_FORMAT = "text";
@@ -60,9 +61,9 @@ public final class CogniumCli {
 
     public static String scanExecutable(boolean unix, String installDirRemote) {
         if (unix) {
-            return installDirRemote + "/node_modules/.bin/cognium-dev";
+            return installDirRemote + "/node_modules/.bin/cognium";
         }
-        return installDirRemote + "\\node_modules\\.bin\\cognium-dev.cmd";
+        return installDirRemote + "\\node_modules\\.bin\\cognium.cmd";
     }
 
     public static List<String> nodeVersionCheckCommand() {
@@ -108,7 +109,7 @@ public final class CogniumCli {
      * Prepares a process argument list.
      *
      * <p>On Windows, {@code node} is wrapped with {@code cmd.exe /c} so PATHEXT can resolve
-     * {@code node.exe} or {@code node.cmd}. {@code npm.cmd} and {@code cognium-dev.cmd} are left as
+     * {@code node.exe} or {@code node.cmd}. {@code npm.cmd} and {@code cognium.cmd} are left as
      * explicit {@code .cmd} paths so the JVM can launch them without extra quoting around
      * {@code --prefix} directories that contain spaces.
      */
@@ -201,9 +202,9 @@ public final class CogniumCli {
     static String requireSafeNpmVersion(String packageVersion) {
         String trimmed = Util.fixEmptyAndTrim(packageVersion);
         if (trimmed == null || !SAFE_NPM_VERSION.matcher(trimmed).matches()) {
-            throw new IllegalArgumentException("Invalid cognium-dev packageVersion: " + packageVersion);
+            throw new IllegalArgumentException("Invalid cognium packageVersion: " + packageVersion);
         }
-        if (trimmed.toLowerCase(Locale.ROOT).contains("cognium-dev")) {
+        if (trimmed.toLowerCase(Locale.ROOT).contains("cognium")) {
             throw new IllegalArgumentException("packageVersion must be an npm version or tag, not a package name");
         }
         return trimmed;

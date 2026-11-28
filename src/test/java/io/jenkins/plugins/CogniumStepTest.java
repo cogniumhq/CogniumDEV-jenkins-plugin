@@ -45,7 +45,7 @@ class CogniumStepTest {
     void defaultsMatchDocumentedValues() {
         CogniumStep step = new CogniumStep();
         assertEquals(".", step.getPath());
-        assertEquals("latest", step.getPackageVersion());
+        assertEquals("5.0.0", step.getPackageVersion());
         assertEquals("text", step.getFormat());
         assertNull(step.getOutput());
         assertNull(step.getSeverity());
@@ -60,7 +60,7 @@ class CogniumStepTest {
         step.setPackageVersion("");
         step.setFormat(" ");
         assertEquals(".", step.getPath());
-        assertEquals("latest", step.getPackageVersion());
+        assertEquals("5.0.0", step.getPackageVersion());
         assertEquals("text", step.getFormat());
     }
 
@@ -77,14 +77,14 @@ class CogniumStepTest {
         WorkflowRun run = runPipeline(true, false, null, "cognium(path: \".\")");
         j.assertBuildStatusSuccess(run);
         j.assertLogContains("[Cognium] Scan completed successfully", run);
-        j.assertLogContains("[fake-cognium-dev]", run);
+        j.assertLogContains("[fake-cognium]", run);
     }
 
     @Test
     void installationFailureFailsTheBuild() throws Exception {
         WorkflowRun run = runPipeline(true, false, "'COGNIUM_TEST_NPM_FAIL=1'", "cognium(path: \".\")");
         j.assertBuildStatus(Result.FAILURE, run);
-        j.assertLogContains("Failed to install cognium-dev", run);
+        j.assertLogContains("Failed to install cognium", run);
         assertNoInstallLeftovers();
     }
 
@@ -95,7 +95,7 @@ class CogniumStepTest {
         String log = run.getLog();
         assertTrue(
                 log.contains("Failed to run npm")
-                        || log.contains("Failed to install cognium-dev")
+                        || log.contains("Failed to install cognium")
                         || log.contains("not recognized"),
                 "missing npm should fail the step: " + log);
     }
