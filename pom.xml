@@ -16,7 +16,7 @@
   <packaging>hpi</packaging>
 
   <name>Cognium SAST</name>
-  <description>Jenkins Pipeline step that installs cognium-dev locally on the agent and runs Cognium SAST scans.</description>
+  <description>Jenkins plugin for the cognium-dev checking engine: installs cognium-dev locally on the agent and runs cognium-dev scan.</description>
   <url>https://github.com/jenkinsci/${project.artifactId}-plugin</url>
   <inceptionYear>2026</inceptionYear>
 

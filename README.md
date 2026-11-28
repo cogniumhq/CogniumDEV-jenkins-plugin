@@ -1,8 +1,8 @@
-# Cognium SAST Jenkins Plugin
+# cognium-dev Jenkins plugin
 
-Jenkins Pipeline plugin that runs [Cognium](https://cognium.dev) static application security testing against the workspace.
+Jenkins Pipeline plugin for [cognium-dev](https://github.com/cogniumhq/cognium-dev), the open-source checking engine behind [Cognium Autonomous Loop](https://cognium.net). It runs deterministic static analysis (SAST) with taint tracking against the workspace.
 
-Cognium is a SAST tool for finding security issues in source code, including AI-written code. This plugin installs `cognium-dev` into a temporary directory on the Jenkins **agent** (not globally) and runs `cognium-dev scan`.
+This plugin installs `cognium-dev` into a temporary directory on the Jenkins **agent** (not globally) and runs `cognium-dev scan`.
 
 This plugin is **not** published to the Jenkins update center yet.
 
