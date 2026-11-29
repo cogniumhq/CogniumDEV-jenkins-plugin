@@ -96,10 +96,7 @@ final class FakeCogniumEnvironment {
     }
 
     private static String unixScan() {
-        return "#!/bin/sh\n"
-                + "echo \"[fake-cognium] $*\"\n"
-                + "ec=${COGNIUM_TEST_EXIT_CODE:-0}\n"
-                + "exit \"$ec\"\n";
+        return "#!/bin/sh\n" + "echo \"[fake-cognium] $*\"\n" + "ec=${COGNIUM_TEST_EXIT_CODE:-0}\n" + "exit \"$ec\"\n";
     }
 
     private static String windowsScan() {
