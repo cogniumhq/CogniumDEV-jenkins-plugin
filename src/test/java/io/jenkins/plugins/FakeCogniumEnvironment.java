@@ -41,9 +41,9 @@ final class FakeCogniumEnvironment {
 
         appendWriteFile(groovy, "fake-bin/node.bat", windowsNode(nodeVersion));
 
-        appendWriteFile(groovy, "fake-bin/cognium-dev-template", unixScan());
+        appendWriteFile(groovy, "fake-bin/cognium-template", unixScan());
 
-        appendWriteFile(groovy, "fake-bin/cognium-dev-template.cmd", windowsScan());
+        appendWriteFile(groovy, "fake-bin/cognium-template.cmd", windowsScan());
 
         if (includeNpm) {
             appendWriteFile(groovy, "fake-bin/npm", unixNpm());
@@ -96,15 +96,12 @@ final class FakeCogniumEnvironment {
     }
 
     private static String unixScan() {
-        return "#!/bin/sh\n"
-                + "echo \"[fake-cognium-dev] $*\"\n"
-                + "ec=${COGNIUM_TEST_EXIT_CODE:-0}\n"
-                + "exit \"$ec\"\n";
+        return "#!/bin/sh\n" + "echo \"[fake-cognium] $*\"\n" + "ec=${COGNIUM_TEST_EXIT_CODE:-0}\n" + "exit \"$ec\"\n";
     }
 
     private static String windowsScan() {
         return "@echo off\r\n"
-                + "echo [fake-cognium-dev] %*\r\n"
+                + "echo [fake-cognium] %*\r\n"
                 + "if \"%COGNIUM_TEST_EXIT_CODE%\"==\"\" exit /b 0\r\n"
                 + "exit /b %COGNIUM_TEST_EXIT_CODE%\r\n";
     }
@@ -136,9 +133,9 @@ final class FakeCogniumEnvironment {
                 + "echo \"[fake-npm] prefix=$prefix\"\n"
                 + "/bin/ls -la \"$src\"\n"
                 + "/bin/mkdir -p \"$prefix/node_modules/.bin\"\n"
-                + "/bin/cp \"$src/cognium-dev-template\" \"$prefix/node_modules/.bin/cognium-dev\"\n"
-                + "/bin/chmod +x \"$prefix/node_modules/.bin/cognium-dev\"\n"
-                + "test -x \"$prefix/node_modules/.bin/cognium-dev\"\n"
+                + "/bin/cp \"$src/cognium-template\" \"$prefix/node_modules/.bin/cognium\"\n"
+                + "/bin/chmod +x \"$prefix/node_modules/.bin/cognium\"\n"
+                + "test -x \"$prefix/node_modules/.bin/cognium\"\n"
                 + "echo \"[fake-npm] installed into $prefix\"\n";
     }
 
@@ -166,13 +163,13 @@ final class FakeCogniumEnvironment {
                 + "  exit /b 1\r\n"
                 + ")\r\n"
                 + "mkdir \"%PREFIX%\\node_modules\\.bin\"\r\n"
-                + "copy /Y \"%WORKSPACE%\\fake-bin\\cognium-dev-template\" "
-                + "\"%PREFIX%\\node_modules\\.bin\\cognium-dev\"\r\n"
+                + "copy /Y \"%WORKSPACE%\\fake-bin\\cognium-template\" "
+                + "\"%PREFIX%\\node_modules\\.bin\\cognium\"\r\n"
                 + "if errorlevel 1 exit /b 1\r\n"
-                + "copy /Y \"%WORKSPACE%\\fake-bin\\cognium-dev-template.cmd\" "
-                + "\"%PREFIX%\\node_modules\\.bin\\cognium-dev.cmd\"\r\n"
+                + "copy /Y \"%WORKSPACE%\\fake-bin\\cognium-template.cmd\" "
+                + "\"%PREFIX%\\node_modules\\.bin\\cognium.cmd\"\r\n"
                 + "if errorlevel 1 exit /b 1\r\n"
-                + "if not exist \"%PREFIX%\\node_modules\\.bin\\cognium-dev.cmd\" "
+                + "if not exist \"%PREFIX%\\node_modules\\.bin\\cognium.cmd\" "
                 + "exit /b 1\r\n"
                 + "echo [fake-npm] installed into %PREFIX%\r\n"
                 + "exit /b 0\r\n";
