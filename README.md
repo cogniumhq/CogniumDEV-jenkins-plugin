@@ -85,7 +85,7 @@ This matches the Cognium Buildkite plugin: findings do not fail the job unless y
 
 ## Requirements
 
-* Jenkins 2.528.3 or newer (plugin baseline 2.528). Official Jenkins runtimes for this line are Java 17 or 21. The plugin does **not** require Java 25.
+*Build using a supported JDK and Maven. Refer to the Jenkins plugin development documentation for the current development *environment requirements.
 * A Jenkins agent with Node.js and npm on `PATH`.
 * Node.js **>= 20.19.0**, which is what `cognium` 5 needs.
 * Network access from the agent to the npm registry at scan time (the plugin installs `cognium` into a temporary directory).
@@ -102,7 +102,7 @@ The plugin does not use Jenkins credentials. Source is scanned on the agent; thi
 
 ## Development
 
-Build with Java 17 or 21 and Maven 3.9+ (Maven 3.10 is fine). Do not treat Java 25 as a plugin requirement; Jenkins 2.528 is not fully supported on Java 25.
+Build using a supported JDK and Maven. Refer to the Jenkins plugin development documentation for the current development environment requirements.
 
 ```bash
 mvn spotless:apply

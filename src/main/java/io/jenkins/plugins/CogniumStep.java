@@ -8,6 +8,7 @@ import hudson.Util;
 import hudson.model.TaskListener;
 import hudson.util.FormValidation;
 import java.util.Set;
+import jenkins.model.Jenkins;
 import org.jenkinsci.Symbol;
 import org.jenkinsci.plugins.workflow.steps.Step;
 import org.jenkinsci.plugins.workflow.steps.StepContext;
@@ -16,6 +17,7 @@ import org.jenkinsci.plugins.workflow.steps.StepExecution;
 import org.kohsuke.stapler.DataBoundConstructor;
 import org.kohsuke.stapler.DataBoundSetter;
 import org.kohsuke.stapler.QueryParameter;
+import org.kohsuke.stapler.interceptor.RequirePOST;
 
 public class CogniumStep extends Step {
 
@@ -125,10 +127,15 @@ public class CogniumStep extends Step {
             return Set.of(FilePath.class, Launcher.class, TaskListener.class, hudson.EnvVars.class);
         }
 
+        @RequirePOST
         public FormValidation doCheckPackageVersion(@QueryParameter String packageVersion) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             if (Util.fixEmptyAndTrim(packageVersion) == null) {
                 return FormValidation.ok();
             }
+
             try {
                 CogniumCli.requireSafeNpmVersion(packageVersion);
                 return FormValidation.ok();
@@ -137,19 +144,35 @@ public class CogniumStep extends Step {
             }
         }
 
+        @RequirePOST
         public FormValidation doCheckFormat(@QueryParameter String format) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             return validateOptionalToken(format, "format");
         }
 
+        @RequirePOST
         public FormValidation doCheckSeverity(@QueryParameter String severity) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             return validateOptionalToken(severity, "severity");
         }
 
+        @RequirePOST
         public FormValidation doCheckCategory(@QueryParameter String category) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             return validateOptionalToken(category, "category");
         }
 
+        @RequirePOST
         public FormValidation doCheckPath(@QueryParameter String path) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             try {
                 CogniumCli.defaultedPath(path);
                 return FormValidation.ok();
@@ -158,7 +181,11 @@ public class CogniumStep extends Step {
             }
         }
 
+        @RequirePOST
         public FormValidation doCheckOutput(@QueryParameter String output) {
+
+            Jenkins.get().checkPermission(Jenkins.READ);
+
             try {
                 CogniumCli.optionalOutput(output);
                 return FormValidation.ok();

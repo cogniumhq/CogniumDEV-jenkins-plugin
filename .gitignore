@@ -23,3 +23,10 @@ Desktop.ini
 
 # Logs
 *.log
+
+# Archive and packaged files
+*.zip
+*.tar
+*.tar.gz
+*.7z
+*.rar
