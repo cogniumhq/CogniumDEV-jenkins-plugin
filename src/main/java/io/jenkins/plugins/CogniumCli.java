@@ -5,6 +5,7 @@ import hudson.util.ArgumentListBuilder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -34,6 +35,12 @@ public final class CogniumCli {
 
     public static final String DEFAULT_PATH = ".";
     public static final String DEFAULT_FORMAT = "text";
+    private static final Set<String> ALLOWED_FORMATS = Set.of("text", "json", "sarif");
+
+    private static final Set<String> ALLOWED_SEVERITIES = Set.of("low", "medium", "high", "critical");
+
+    private static final Set<String> ALLOWED_CATEGORIES =
+            Set.of("security", "reliability", "performance", "maintainability", "architecture");
 
     public static final int EXIT_SUCCESS = 0;
     public static final int EXIT_FINDINGS = 1;
@@ -100,8 +107,8 @@ public final class CogniumCli {
         command.add("--format");
         command.add(defaultedFormat(format));
         addOptionalFlag(command, "--output", output);
-        addOptionalFlag(command, "--severity", severity);
-        addOptionalFlag(command, "--category", category);
+        addOptionalFlag(command, "--severity", optionalSeverity(severity));
+        addOptionalFlag(command, "--category", optionalCategory(category));
         return command;
     }
 
@@ -176,7 +183,12 @@ public final class CogniumCli {
             return DEFAULT_FORMAT;
         }
 
-        return optionalCliValue(value, "format");
+        if (!ALLOWED_FORMATS.contains(value)) {
+            throw new IllegalArgumentException(
+                    "Invalid Cognium format: " + value + ". Allowed values: text, json, sarif.");
+        }
+
+        return value;
     }
 
     static String defaultedPackageVersion(String packageVersion) {
@@ -197,6 +209,31 @@ public final class CogniumCli {
 
     static String optionalOutput(String output) {
         return validateWorkspaceRelativePath(output, "output");
+    }
+
+    static String optionalSeverity(String severity) {
+        return validateAllowedValues(severity, "severity", ALLOWED_SEVERITIES);
+    }
+
+    static String optionalCategory(String category) {
+        return validateAllowedValues(category, "category", ALLOWED_CATEGORIES);
+    }
+
+    private static String validateAllowedValues(String value, String fieldName, Set<String> allowedValues) {
+
+        String trimmed = Util.fixEmptyAndTrim(value);
+
+        if (trimmed == null) {
+            return null;
+        }
+
+        for (String item : trimmed.split(",", -1)) {
+            if (!allowedValues.contains(item)) {
+                throw new IllegalArgumentException("Invalid Cognium " + fieldName + ": " + item);
+            }
+        }
+
+        return trimmed;
     }
 
     static String requireSafeNpmVersion(String packageVersion) {

@@ -7,6 +7,7 @@ import hudson.Launcher;
 import hudson.Util;
 import hudson.model.TaskListener;
 import hudson.util.FormValidation;
+import hudson.util.ListBoxModel;
 import java.util.Set;
 import jenkins.model.Jenkins;
 import org.jenkinsci.Symbol;
@@ -74,7 +75,7 @@ public class CogniumStep extends Step {
 
     @DataBoundSetter
     public void setSeverity(String severity) {
-        this.severity = CogniumCli.optionalCliValue(severity, "severity");
+        this.severity = CogniumCli.optionalSeverity(severity);
     }
 
     public String getCategory() {
@@ -83,7 +84,7 @@ public class CogniumStep extends Step {
 
     @DataBoundSetter
     public void setCategory(String category) {
-        this.category = CogniumCli.optionalCliValue(category, "category");
+        this.category = CogniumCli.optionalCategory(category);
     }
 
     public boolean isFailOnFindings() {
@@ -145,11 +146,47 @@ public class CogniumStep extends Step {
         }
 
         @RequirePOST
+        public ListBoxModel doFillSeverityItems() {
+            Jenkins.get().checkPermission(Jenkins.READ);
+
+            ListBoxModel items = new ListBoxModel();
+
+            items.add("Scanner default", "");
+            items.add("Low", "low");
+            items.add("Medium", "medium");
+            items.add("High", "high");
+            items.add("Critical", "critical");
+
+            return items;
+        }
+
+        @RequirePOST
+        public ListBoxModel doFillCategoryItems() {
+            Jenkins.get().checkPermission(Jenkins.READ);
+
+            ListBoxModel items = new ListBoxModel();
+
+            items.add("Scanner default", "");
+            items.add("Security", "security");
+            items.add("Reliability", "reliability");
+            items.add("Performance", "performance");
+            items.add("Maintainability", "maintainability");
+            items.add("Architecture", "architecture");
+
+            return items;
+        }
+
+        @RequirePOST
         public FormValidation doCheckFormat(@QueryParameter String format) {
 
             Jenkins.get().checkPermission(Jenkins.READ);
 
-            return validateOptionalToken(format, "format");
+            try {
+                CogniumCli.defaultedFormat(format);
+                return FormValidation.ok();
+            } catch (IllegalArgumentException e) {
+                return FormValidation.error(e.getMessage());
+            }
         }
 
         @RequirePOST
@@ -157,7 +194,12 @@ public class CogniumStep extends Step {
 
             Jenkins.get().checkPermission(Jenkins.READ);
 
-            return validateOptionalToken(severity, "severity");
+            try {
+                CogniumCli.optionalSeverity(severity);
+                return FormValidation.ok();
+            } catch (IllegalArgumentException e) {
+                return FormValidation.error(e.getMessage());
+            }
         }
 
         @RequirePOST
@@ -165,7 +207,12 @@ public class CogniumStep extends Step {
 
             Jenkins.get().checkPermission(Jenkins.READ);
 
-            return validateOptionalToken(category, "category");
+            try {
+                CogniumCli.optionalCategory(category);
+                return FormValidation.ok();
+            } catch (IllegalArgumentException e) {
+                return FormValidation.error(e.getMessage());
+            }
         }
 
         @RequirePOST
@@ -192,6 +239,18 @@ public class CogniumStep extends Step {
             } catch (IllegalArgumentException e) {
                 return FormValidation.error(e.getMessage());
             }
+        }
+
+        @RequirePOST
+        public ListBoxModel doFillFormatItems() {
+            Jenkins.get().checkPermission(Jenkins.READ);
+            ListBoxModel items = new ListBoxModel();
+
+            items.add("Text", "text");
+            items.add("JSON", "json");
+            items.add("SARIF", "sarif");
+
+            return items;
         }
 
         private static FormValidation validateOptionalToken(String value, String fieldName) {
